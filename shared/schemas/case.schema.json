@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "shared/schemas/case.schema.json",
+  "title": "InvestigationCase",
+  "description": "The central case object that is hydrated as it passes through all 10 pipeline stages. Each stage appends its findings to the relevant section.",
+  "type": "object",
+  "required": ["case_id", "alert", "pipeline_version", "created_at", "status"],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "Unique case identifier, generated at Stage 1"
+    },
+    "pipeline_version": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["open", "in_progress", "pending_human_review", "pending_mlro_approval", "closed_no_action", "closed_enhanced_monitoring", "closed_escalated", "closed_sar_filed"]
+    },
+    "current_stage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "sla_deadline": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "assigned_analyst_id": {
+      "type": ["string", "null"]
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low"]
+    },
+
+    "alert": {
+      "$ref": "alert.schema.json",
+      "description": "The original TM alert that opened this case"
+    },
+
+    "stage_01_triage": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 1: Alert Triage",
+      "$ref": "stages/01_alert_triage/outputs.schema.json"
+    },
+    "stage_02_review": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 2: Initial Review"
+    },
+    "stage_03_due_diligence": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 3: Due Diligence"
+    },
+    "stage_04_behavioural": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 4: Behavioural Analysis"
+    },
+    "stage_05_info_gathering": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 5: Information Gathering"
+    },
+    "stage_06_red_flags": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 6: Red Flag Assessment"
+    },
+    "stage_07_disposition": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 7: Disposition Decision"
+    },
+    "stage_08_sar": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 8: SAR Filing (only populated if SAR path taken)"
+    },
+    "stage_09_post_disposition": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 9: Post-Disposition Actions"
+    },
+    "stage_10_record_keeping": {
+      "type": ["object", "null"],
+      "description": "Output from Stage 10: Record Keeping and Case Closure"
+    },
+
+    "audit_trail": {
+      "type": "array",
+      "description": "Chronological log of all agent actions, decisions, and human approvals",
+      "items": {
+        "type": "object",
+        "required": ["timestamp", "stage", "actor", "action", "detail"],
+        "properties": {
+          "timestamp": { "type": "string", "format": "date-time" },
+          "stage": { "type": "string" },
+          "actor": { "type": "string", "description": "Agent ID or human analyst ID" },
+          "action": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+
+    "final_narrative": {
+      "type": ["string", "null"],
+      "description": "Complete plain-English investigation summary, populated at Stage 10"
+    }
+  }
+}

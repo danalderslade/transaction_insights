@@ -1,0 +1,143 @@
+{
+  "tools": [
+    {
+      "name": "get_current_risk_rating",
+      "description": "Retrieves the customer's current risk rating and the last review date",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Current risk rating, rating date, and due diligence level",
+      "system": "kyc_system"
+    },
+    {
+      "name": "update_customer_risk_rating",
+      "description": "Updates the customer's risk rating with full rationale and audit trail",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "new_rating": { "type": "string", "required": true },
+        "rationale": { "type": "string", "required": true },
+        "triggering_case_id": { "type": "string", "required": true },
+        "approver_id": { "type": "string", "required": true }
+      },
+      "returns": "Update confirmation and effective date",
+      "system": "kyc_system"
+    },
+    {
+      "name": "schedule_edd_review",
+      "description": "Creates an EDD review task in the bank's EDD workflow system",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "due_within_days": { "type": "integer", "default": 30 },
+        "triggering_case_id": { "type": "string", "required": true }
+      },
+      "returns": "EDD task ID and due date",
+      "system": "edd_workflow"
+    },
+    {
+      "name": "apply_transaction_restriction",
+      "description": "Applies a restriction block on specified transaction types for a customer's account",
+      "parameters": {
+        "account_id": { "type": "string", "required": true },
+        "restriction_type": { "type": "string", "required": true },
+        "reason_code": { "type": "string", "required": true },
+        "approval_reference": { "type": "string", "required": true }
+      },
+      "returns": "Restriction reference and effective date",
+      "system": "core_banking",
+      "sensitivity": "RESTRICTED — human approval required before calling"
+    },
+    {
+      "name": "initiate_managed_exit",
+      "description": "Initiates a managed customer relationship exit workflow, routed to the relationship management team",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "exit_reason_code": { "type": "string", "required": true },
+        "case_reference": { "type": "string", "required": true }
+      },
+      "returns": "Exit workflow reference and assigned relationship manager",
+      "system": "crm",
+      "sensitivity": "Exit must be framed as commercial decision — must not reference SAR or investigation"
+    },
+    {
+      "name": "apply_account_freeze",
+      "description": "Places a formal account freeze as directed by law enforcement or per DAML hold obligations",
+      "parameters": {
+        "account_id": { "type": "string", "required": true },
+        "freeze_type": { "type": "string", "enum": ["law_enforcement_directed", "daml_hold", "internal_compliance"] },
+        "authority_reference": { "type": "string", "required": true }
+      },
+      "returns": "Freeze reference and timestamp",
+      "system": "core_banking",
+      "sensitivity": "RESTRICTED — requires human approval and legal sign-off"
+    },
+    {
+      "name": "submit_account_action_for_approval",
+      "description": "Routes an account action recommendation to the appropriate human approver",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "action_type": { "type": "string", "required": true },
+        "action_detail": { "type": "string", "required": true }
+      },
+      "returns": "Approval request submission confirmation",
+      "system": "workflow_approval"
+    },
+    {
+      "name": "add_to_enhanced_monitoring_list",
+      "description": "Adds a customer to the enhanced monitoring list with increased TM rule sensitivity",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "reason": { "type": "string", "required": true },
+        "review_date": { "type": "string", "format": "date", "required": true }
+      },
+      "returns": "Enhanced monitoring record reference",
+      "system": "tm_system"
+    },
+    {
+      "name": "submit_rule_feedback",
+      "description": "Submits structured rule effectiveness feedback to the TM model governance team",
+      "parameters": {
+        "rule_id": { "type": "string", "required": true },
+        "case_outcome": { "type": "string", "required": true },
+        "false_positive": { "type": "boolean", "required": true },
+        "false_positive_reason": { "type": ["string", "null"] },
+        "true_positive_indicators": { "type": ["string", "null"] },
+        "tuning_recommendation": { "type": ["string", "null"] }
+      },
+      "returns": "Feedback submission reference",
+      "system": "tm_model_governance"
+    },
+    {
+      "name": "check_law_enforcement_contact",
+      "description": "Checks whether any law enforcement authority has made contact or issued orders in relation to this customer",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Contact status, order type (if any), and response deadline",
+      "system": "legal_holds",
+      "sensitivity": "RESTRICTED — strictly need-to-know"
+    },
+    {
+      "name": "apply_legal_hold",
+      "description": "Places a legal hold on all case records to preserve them for law enforcement",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "authority_name": { "type": "string", "required": true },
+        "order_reference": { "type": "string", "required": true }
+      },
+      "returns": "Legal hold reference and confirmation",
+      "system": "document_management"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

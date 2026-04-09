@@ -1,0 +1,102 @@
+{
+  "tools": [
+    {
+      "name": "get_kyc_record",
+      "description": "Retrieves the full KYC record including document status, due diligence level, and outstanding remediation items",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Full KYC record with document inventory and expiry status",
+      "system": "kyc_system"
+    },
+    {
+      "name": "screen_sanctions",
+      "description": "Screens a name against OFAC, UN, EU, HMT, and internal watchlists simultaneously and returns match results",
+      "parameters": {
+        "name": { "type": "string", "required": true },
+        "date_of_birth": { "type": "string", "format": "date", "required": false },
+        "country": { "type": "string", "required": false },
+        "entity_type": { "type": "string", "enum": ["individual", "entity"], "required": true },
+        "fuzzy_threshold": { "type": "integer", "default": 60, "description": "Minimum score to return a fuzzy match (0-100)" }
+      },
+      "returns": "Array of screening results per list",
+      "system": "sanctions_screening_engine",
+      "sensitivity": "Results containing confirmed matches must not be shared with the customer under any circumstances"
+    },
+    {
+      "name": "screen_pep",
+      "description": "Screens a name against PEP databases and returns classification and position details",
+      "parameters": {
+        "name": { "type": "string", "required": true },
+        "date_of_birth": { "type": "string", "format": "date", "required": false },
+        "nationality": { "type": "string", "required": false }
+      },
+      "returns": "PEP classification, position, country, and current/former status",
+      "system": "pep_screening_engine"
+    },
+    {
+      "name": "screen_adverse_media",
+      "description": "Searches adverse media databases and news sources for negative findings on a named party",
+      "parameters": {
+        "name": { "type": "string", "required": true },
+        "country": { "type": "string", "required": false },
+        "languages": { "type": "array", "items": { "type": "string" }, "default": ["en"] }
+      },
+      "returns": "Array of adverse media findings with category, severity, source, and date",
+      "system": "adverse_media_engine"
+    },
+    {
+      "name": "get_company_registry_data",
+      "description": "Retrieves incorporation details, registered directors, and beneficial owners from a company registry",
+      "parameters": {
+        "company_name": { "type": "string", "required": false },
+        "company_registration_number": { "type": "string", "required": false },
+        "jurisdiction": { "type": "string", "required": true }
+      },
+      "returns": "Company details including registered address, directors, UBO list, and filing history",
+      "system": "company_registry_api"
+    },
+    {
+      "name": "get_jurisdiction_risk_rating",
+      "description": "Returns the bank's internal risk rating for a country based on FATF status, OFAC designations, and bank policy",
+      "parameters": {
+        "country_code": { "type": "string", "pattern": "^[A-Z]{2}$", "required": true }
+      },
+      "returns": "Jurisdiction risk rating and applicable list membership (FATF grey/black list, OFAC, etc.)",
+      "system": "geopolitical_risk"
+    },
+    {
+      "name": "get_correspondent_bank_risk_rating",
+      "description": "Returns the risk rating of a correspondent or counterparty bank based on their AML programme assessment",
+      "parameters": {
+        "bank_name": { "type": "string", "required": false },
+        "bank_bic": { "type": "string", "required": false }
+      },
+      "returns": "Correspondent bank risk rating",
+      "system": "correspondent_banking"
+    },
+    {
+      "name": "send_sanctions_escalation",
+      "description": "Triggers an immediate escalation to the sanctions specialist queue and MLRO for confirmed sanctions matches. Halts the pipeline.",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "match_detail": { "type": "string", "required": true }
+      },
+      "returns": "Escalation confirmation",
+      "system": "case_management",
+      "sensitivity": "RESTRICTED — use only on confirmed sanctions matches"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

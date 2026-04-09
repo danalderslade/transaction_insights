@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "shared/schemas/customer.schema.json",
+  "title": "CustomerProfile",
+  "description": "Full customer profile as held across KYC, core banking, and CRM systems",
+  "type": "object",
+  "required": ["customer_id", "customer_type", "risk_rating", "kyc_status"],
+  "properties": {
+    "customer_id": {
+      "type": "string"
+    },
+    "customer_type": {
+      "type": "string",
+      "enum": ["individual", "sole_trader", "sme", "corporate", "charity", "trust", "pep", "correspondent_bank"]
+    },
+    "full_name": {
+      "type": "string"
+    },
+    "date_of_birth": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "nationality": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Z]{2}$"
+    },
+    "country_of_residence": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Z]{2}$"
+    },
+    "address": {
+      "type": ["string", "null"]
+    },
+    "occupation": {
+      "type": ["string", "null"],
+      "description": "Stated occupation or business activity"
+    },
+    "employer": {
+      "type": ["string", "null"]
+    },
+    "annual_income_band": {
+      "type": ["string", "null"],
+      "enum": ["under_25k", "25k_50k", "50k_100k", "100k_250k", "250k_plus", "unknown", null]
+    },
+    "source_of_funds": {
+      "type": ["string", "null"],
+      "description": "Declared source of funds on file"
+    },
+    "source_of_wealth": {
+      "type": ["string", "null"],
+      "description": "Declared source of wealth on file (EDD customers)"
+    },
+    "risk_rating": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "pep", "sanctioned"]
+    },
+    "risk_rating_rationale": {
+      "type": ["string", "null"]
+    },
+    "kyc_status": {
+      "type": "string",
+      "enum": ["current", "refresh_due", "overdue", "incomplete", "blocked"]
+    },
+    "kyc_last_refresh_date": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "due_diligence_level": {
+      "type": "string",
+      "enum": ["sdd", "cdd", "edd"],
+      "description": "Simplified, Customer, or Enhanced Due Diligence"
+    },
+    "onboarding_date": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "onboarding_channel": {
+      "type": ["string", "null"],
+      "enum": ["branch", "online", "introducer", "third_party", "unknown", null]
+    },
+    "is_pep": {
+      "type": "boolean"
+    },
+    "pep_classification": {
+      "type": ["string", "null"],
+      "enum": ["direct_pep", "close_associate", "family_member", null]
+    },
+    "is_sanctioned": {
+      "type": "boolean"
+    },
+    "sanctions_match_detail": {
+      "type": ["string", "null"]
+    },
+    "adverse_media_flag": {
+      "type": "boolean"
+    },
+    "products_held": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["current_account", "savings_account", "mortgage", "personal_loan", "credit_card", "business_account", "investment_account", "fx_account", "other"]
+      }
+    },
+    "relationship_manager_id": {
+      "type": ["string", "null"]
+    },
+    "prior_sar_count": {
+      "type": "integer",
+      "description": "Number of SARs previously filed on this customer (handle with tipping-off sensitivity)"
+    },
+    "prior_alert_count_12m": {
+      "type": "integer"
+    }
+  }
+}

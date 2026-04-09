@@ -1,0 +1,105 @@
+{
+  "tools": [
+    {
+      "name": "get_relationship_manager",
+      "description": "Returns the assigned relationship manager or branch contact for a customer",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "RM name, ID, contact details, and assignment date",
+      "system": "crm"
+    },
+    {
+      "name": "query_relationship_manager",
+      "description": "Sends a compliant internal query to the relationship manager requesting contextual account information. Framed as a routine periodic review.",
+      "parameters": {
+        "rm_id": { "type": "string", "required": true },
+        "customer_id": { "type": "string", "required": true },
+        "query_text": { "type": "string", "required": true }
+      },
+      "returns": "RM response and timestamp",
+      "system": "internal_messaging",
+      "sensitivity": "Must not reference financial crime investigation or SAR process"
+    },
+    {
+      "name": "get_all_product_activity",
+      "description": "Retrieves a summary of activity across all the customer's product accounts to identify cross-product explanations",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "lookback_days": { "type": "integer", "default": 180 }
+      },
+      "returns": "Summary of activity per product: account type, period credits, period debits, notable transactions",
+      "system": "core_banking"
+    },
+    {
+      "name": "get_customer_correspondence_log",
+      "description": "Retrieves a log of all recent communications between the customer and the bank across all channels",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "lookback_days": { "type": "integer", "default": 365 }
+      },
+      "returns": "Chronological list of communications with channel, date, and summary",
+      "system": "crm"
+    },
+    {
+      "name": "check_law_enforcement_hold",
+      "description": "Checks whether a law enforcement hold, production order, or restraint order is active on the customer or their accounts",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Hold status, hold type, and the authority that placed the hold",
+      "system": "legal_holds",
+      "sensitivity": "RESTRICTED — existence of a law enforcement hold is strictly confidential"
+    },
+    {
+      "name": "submit_customer_contact_approval_request",
+      "description": "Submits a human-in-loop approval request to the assigned analyst or supervisor before any customer contact is made",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "contact_purpose": { "type": "string", "required": true },
+        "proposed_framing": { "type": "string", "required": true },
+        "tipping_off_risk_assessment": { "type": "string", "required": true }
+      },
+      "returns": "Approval request ID and pending status",
+      "system": "workflow_approval"
+    },
+    {
+      "name": "draft_customer_rfi",
+      "description": "Generates a compliant, neutrally-worded Request for Information (RFI) to send to the customer",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "questions": { "type": "array", "items": { "type": "string" }, "required": true },
+        "channel": { "type": "string", "enum": ["letter", "secure_message", "phone", "branch"], "required": true },
+        "response_deadline_days": { "type": "integer", "default": 10 }
+      },
+      "returns": "Drafted RFI text ready for review and dispatch",
+      "system": "correspondence_engine",
+      "sensitivity": "Must not be dispatched without prior human approval"
+    },
+    {
+      "name": "send_customer_rfi",
+      "description": "Dispatches the approved RFI to the customer via the specified channel. Requires prior approval_request_id.",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "approval_request_id": { "type": "string", "required": true },
+        "rfi_text": { "type": "string", "required": true },
+        "channel": { "type": "string", "required": true }
+      },
+      "returns": "Dispatch confirmation, timestamp, and reference",
+      "system": "correspondence_engine",
+      "sensitivity": "Approved human sign-off required before calling this tool"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

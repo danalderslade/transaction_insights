@@ -1,0 +1,109 @@
+{
+  "tools": [
+    {
+      "name": "check_in_flight_transactions",
+      "description": "Checks whether any transaction associated with the case involves pending or unexecuted funds",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "account_ids": { "type": "array", "items": { "type": "string" }, "required": true }
+      },
+      "returns": "Array of pending transactions with status and amounts",
+      "system": "core_banking"
+    },
+    {
+      "name": "place_transaction_hold",
+      "description": "Places an immediate hold on a pending transaction to prevent execution pending DAML consent",
+      "parameters": {
+        "account_id": { "type": "string", "required": true },
+        "transaction_id": { "type": "string", "required": true },
+        "hold_reason_code": { "type": "string", "default": "DAML_PENDING" }
+      },
+      "returns": "Hold reference, timestamp, and confirmation",
+      "system": "core_banking",
+      "sensitivity": "RESTRICTED — do not disclose hold reason to customer"
+    },
+    {
+      "name": "draft_isar",
+      "description": "Generates a structured ISAR document from case data conforming to the bank's ISAR template",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "subject_details": { "type": "object", "required": true },
+        "grounds_for_suspicion": { "type": "string", "required": true },
+        "transaction_detail": { "type": "string", "required": true },
+        "typology": { "type": "string", "required": true },
+        "daml_required": { "type": "boolean", "required": true },
+        "daml_transaction_detail": { "type": ["string", "null"] }
+      },
+      "returns": "Drafted ISAR document with all required fields",
+      "system": "sar_management",
+      "sensitivity": "STRICTLY CONFIDENTIAL — tipping-off prohibition applies"
+    },
+    {
+      "name": "submit_isar_to_mlro",
+      "description": "Submits the completed ISAR to the MLRO review queue",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "isar_document": { "type": "object", "required": true }
+      },
+      "returns": "ISAR reference number, submission timestamp, and MLRO ticket ID",
+      "system": "sar_management"
+    },
+    {
+      "name": "file_sar_nca",
+      "description": "Files the approved SAR with the NCA UKFIU via the Suspicious Activity Reports Online (SARs Online) portal",
+      "parameters": {
+        "isar_reference": { "type": "string", "required": true },
+        "sar_narrative": { "type": "string", "required": true },
+        "subject_details": { "type": "object", "required": true },
+        "is_daml": { "type": "boolean", "default": false }
+      },
+      "returns": "NCA SAR reference number and filing confirmation",
+      "system": "nca_ukfiu_portal",
+      "sensitivity": "RESTRICTED — requires MLRO approval before calling"
+    },
+    {
+      "name": "file_sar_fincen",
+      "description": "Files the approved SAR with FinCEN via the BSA E-Filing system",
+      "parameters": {
+        "isar_reference": { "type": "string", "required": true },
+        "sar_form_data": { "type": "object", "required": true }
+      },
+      "returns": "FinCEN BSA ID and filing confirmation",
+      "system": "fincen_efiling",
+      "sensitivity": "RESTRICTED — requires MLRO approval before calling"
+    },
+    {
+      "name": "file_daml_nca",
+      "description": "Files a Defence Against Money Laundering (DAML) consent request with the NCA. Starts the 7-day moratorium clock.",
+      "parameters": {
+        "isar_reference": { "type": "string", "required": true },
+        "transaction_details": { "type": "object", "required": true }
+      },
+      "returns": "DAML reference number, moratorium start date, and 7-day deadline",
+      "system": "nca_ukfiu_portal",
+      "sensitivity": "RESTRICTED — requires MLRO approval. Must be filed before any suspected transaction is executed."
+    },
+    {
+      "name": "set_moratorium_reminder",
+      "description": "Schedules a reminder alert 1 day before the DAML moratorium deadline expires",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "moratorium_deadline": { "type": "string", "format": "date-time", "required": true }
+      },
+      "returns": "Reminder scheduled confirmation",
+      "system": "internal_utilities"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

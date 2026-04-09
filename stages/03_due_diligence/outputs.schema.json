@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/03_due_diligence/outputs.schema.json",
+  "title": "Stage03Outputs",
+  "type": "object",
+  "required": ["kyc_assessment", "sanctions_screening_results", "pep_screening_results", "adverse_media_results", "counterparty_risk_summary"],
+  "properties": {
+    "kyc_assessment": {
+      "type": "object",
+      "required": ["kyc_adequacy_verdict", "kyc_gaps", "edd_required"],
+      "properties": {
+        "kyc_adequacy_verdict": {
+          "type": "string",
+          "enum": ["adequate", "requires_refresh", "inadequate"]
+        },
+        "kyc_gaps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sof_documented": { "type": "boolean" },
+        "sow_documented": { "type": "boolean" },
+        "edd_required": { "type": "boolean" },
+        "edd_rationale": { "type": ["string", "null"] }
+      }
+    },
+    "sanctions_screening_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["party_name", "party_type", "overall_result"],
+        "properties": {
+          "party_name": { "type": "string" },
+          "party_type": { "type": "string", "enum": ["customer", "counterparty"] },
+          "overall_result": {
+            "type": "string",
+            "enum": ["clear", "potential_match", "confirmed_match"]
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "list_name": { "type": "string" },
+                "match_type": { "type": "string", "enum": ["exact", "fuzzy", "no_match"] },
+                "match_score": { "type": ["number", "null"] },
+                "entry_detail": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pep_screening_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["party_name", "party_type", "pep_result"],
+        "properties": {
+          "party_name": { "type": "string" },
+          "party_type": { "type": "string", "enum": ["customer", "counterparty"] },
+          "pep_result": {
+            "type": "string",
+            "enum": ["no_match", "direct_pep", "close_associate", "family_member"]
+          },
+          "pep_country": { "type": ["string", "null"] },
+          "pep_role": { "type": ["string", "null"] },
+          "pep_status": { "type": "string", "enum": ["current", "former", "n/a"] }
+        }
+      }
+    },
+    "adverse_media_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["party_name", "finding_category", "severity", "source", "date", "description"],
+        "properties": {
+          "party_name": { "type": "string" },
+          "finding_category": {
+            "type": "string",
+            "enum": ["financial_crime", "fraud", "corruption", "sanctions_evasion", "tax_evasion", "terrorism", "other"]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["confirmed", "alleged", "rumour"]
+          },
+          "source": { "type": "string" },
+          "date": { "type": "string", "format": "date" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "beneficial_ownership_assessment": {
+      "type": ["object", "null"],
+      "description": "Populated for non-individual customers only",
+      "properties": {
+        "discrepancy_found": { "type": "boolean" },
+        "discrepancy_detail": { "type": ["string", "null"] },
+        "shell_company_indicators": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "counterparty_risk_summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["counterparty_name", "country", "jurisdiction_risk_rating"],
+        "properties": {
+          "counterparty_name": { "type": "string" },
+          "country": { "type": "string" },
+          "jurisdiction_risk_rating": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "fatf_grey_list", "fatf_black_list", "sanctioned"]
+          },
+          "fatf_listed": { "type": "boolean" }
+        }
+      }
+    },
+    "sanctions_halt_triggered": {
+      "type": "boolean",
+      "description": "Set to true if an exact sanctions match caused the pipeline to halt"
+    },
+    "confidence_level": { "type": "string", "enum": ["high", "medium", "low"] },
+    "confidence_rationale": { "type": "string" }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "tools": [
+    {
+      "name": "get_rule_description",
+      "description": "Retrieves the full technical description and firing conditions for a given TM detection rule",
+      "parameters": {
+        "rule_id": { "type": "string", "required": true }
+      },
+      "returns": "Rule name, category, description, threshold conditions, and typology alignment",
+      "system": "tm_system"
+    },
+    {
+      "name": "get_transaction_history",
+      "description": "Retrieves paginated transaction history for an account over a specified lookback period",
+      "parameters": {
+        "account_id": { "type": "string", "required": true },
+        "lookback_days": { "type": "integer", "required": true },
+        "page_size": { "type": "integer", "default": 500 }
+      },
+      "returns": "Array of transaction objects conforming to transaction.schema.json",
+      "system": "core_banking"
+    },
+    {
+      "name": "get_customer_profile",
+      "description": "Retrieves the complete customer profile including KYC data, product holdings, risk rating, and compliance flags",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Customer profile object conforming to customer.schema.json",
+      "system": "kyc_system"
+    },
+    {
+      "name": "get_customer_accounts",
+      "description": "Returns all accounts held by a customer at the bank, across all product lines",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Array of account summaries (account_id, product_type, open_date, status)",
+      "system": "core_banking"
+    },
+    {
+      "name": "get_alert_history",
+      "description": "Retrieves all prior TM alerts generated on a customer over a specified number of years",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "years": { "type": "integer", "default": 5 }
+      },
+      "returns": "Array of prior alert summaries (alert_id, rule_name, date, disposition)",
+      "system": "case_management"
+    },
+    {
+      "name": "get_case_history",
+      "description": "Retrieves all prior investigation cases and their outcomes for a customer. SAR narrative content is redacted; only metadata is returned.",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Array of case summaries (case_id, opened_date, closed_date, disposition, sar_filed_flag)",
+      "system": "case_management",
+      "sensitivity": "SAR content is automatically redacted — do not attempt to retrieve full SAR narratives"
+    },
+    {
+      "name": "get_relationship_notes",
+      "description": "Retrieves CRM notes and relationship manager comments on the customer account",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Array of dated notes and comments",
+      "system": "crm"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/10_record_keeping/outputs.schema.json",
+  "title": "Stage10Outputs",
+  "description": "Final output of the investigation pipeline — case closure record",
+  "type": "object",
+  "required": ["completeness_check_passed", "final_narrative", "retention_metadata", "archive_reference", "supervisor_signoff", "final_closure_status", "final_audit_entry_timestamp"],
+  "properties": {
+    "completeness_check_passed": {
+      "type": "boolean",
+      "description": "Whether all mandatory case fields were present and populated before closure"
+    },
+    "completeness_gaps": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of missing or incomplete fields if the completeness check failed"
+    },
+    "final_narrative": {
+      "type": "string",
+      "description": "The complete plain-English investigation narrative compiled for the permanent case record"
+    },
+    "retention_metadata": {
+      "type": "object",
+      "required": ["retention_base_date", "retention_expiry_date", "retention_policy_applied", "legal_hold_active"],
+      "properties": {
+        "retention_base_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date of the most recent transaction or account closure, whichever is later"
+        },
+        "retention_expiry_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "retention_policy_applied": {
+          "type": "string",
+          "enum": ["standard_5y", "sar_extended_7y", "legal_hold_indefinite"]
+        },
+        "legal_hold_active": { "type": "boolean" },
+        "legal_hold_reference": { "type": ["string", "null"] }
+      }
+    },
+    "archive_reference": {
+      "type": "string",
+      "description": "Unique reference for the case archive in the document management system"
+    },
+    "archive_location": {
+      "type": "string",
+      "description": "Storage location identifier (vault, bucket, etc.) for the archived case file"
+    },
+    "supervisor_signoff": {
+      "type": "object",
+      "required": ["supervisor_id", "signoff_timestamp", "signoff_approved"],
+      "properties": {
+        "supervisor_id": { "type": "string" },
+        "signoff_timestamp": { "type": "string", "format": "date-time" },
+        "signoff_approved": { "type": "boolean" },
+        "supervisor_comments": { "type": ["string", "null"] }
+      }
+    },
+    "final_closure_status": {
+      "type": "string",
+      "enum": [
+        "closed_no_action",
+        "closed_enhanced_monitoring",
+        "closed_escalated",
+        "closed_sar_filed",
+        "pending_legal_hold_release",
+        "pending_sar_confirmation"
+      ]
+    },
+    "final_disposition_code": {
+      "type": "string",
+      "description": "Standardised internal disposition code for MI reporting"
+    },
+    "final_audit_entry_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of the final audit trail entry written at case closure"
+    },
+    "reporting_metrics_updated": {
+      "type": "boolean"
+    },
+    "total_investigation_duration_hours": {
+      "type": "number",
+      "description": "Total elapsed time from alert generation to case closure in business hours"
+    },
+    "sla_met": {
+      "type": "boolean"
+    }
+  }
+}

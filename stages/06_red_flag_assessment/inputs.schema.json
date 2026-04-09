@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/06_red_flag_assessment/inputs.schema.json",
+  "title": "Stage06Inputs",
+  "type": "object",
+  "required": ["case_id", "alert", "stage_01_triage", "stage_02_review", "stage_03_due_diligence", "stage_04_behavioural", "stage_05_info_gathering"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "alert": { "$ref": "../../shared/schemas/alert.schema.json" },
+    "stage_01_triage": { "$ref": "../01_alert_triage/outputs.schema.json" },
+    "stage_02_review": { "$ref": "../02_initial_review/outputs.schema.json" },
+    "stage_03_due_diligence": { "$ref": "../03_due_diligence/outputs.schema.json" },
+    "stage_04_behavioural": { "$ref": "../04_behavioural_analysis/outputs.schema.json" },
+    "stage_05_info_gathering": { "$ref": "../05_information_gathering/outputs.schema.json" }
+  }
+}

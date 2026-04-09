@@ -1,0 +1,122 @@
+{
+  "tools": [
+    {
+      "name": "validate_case_completeness",
+      "description": "Checks that all mandatory fields and documents are present in the case record before closure is permitted",
+      "parameters": {
+        "case_id": { "type": "string", "required": true }
+      },
+      "returns": "Validation result (passed/failed), list of missing items if failed",
+      "system": "case_management"
+    },
+    {
+      "name": "compile_final_narrative",
+      "description": "Generates a structured plain-English investigation narrative from all case data, formatted to meet regulatory documentation standards",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "include_sar_details": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set true only for the restricted MLRO/Legal copy of the narrative. False produces the compliance-accessible version with SAR details summarised."
+        }
+      },
+      "returns": "Full narrative text",
+      "system": "case_management"
+    },
+    {
+      "name": "get_latest_transaction_date",
+      "description": "Returns the date of the most recent transaction in the case file, for use in retention period calculation",
+      "parameters": {
+        "case_id": { "type": "string", "required": true }
+      },
+      "returns": "Most recent transaction date as ISO 8601 date string",
+      "system": "core_banking"
+    },
+    {
+      "name": "get_account_closure_date",
+      "description": "Returns the closure date of the customer's primary account, if applicable",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Account closure date or null if account is still open",
+      "system": "core_banking"
+    },
+    {
+      "name": "set_retention_metadata",
+      "description": "Records the calculated retention expiry date and applicable retention policy on the case archive record",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "retention_base_date": { "type": "string", "format": "date", "required": true },
+        "retention_policy": { "type": "string", "enum": ["standard_5y", "sar_extended_7y", "legal_hold_indefinite"], "required": true },
+        "legal_hold_reference": { "type": ["string", "null"] }
+      },
+      "returns": "Retention metadata confirmation and calculated expiry date",
+      "system": "document_management"
+    },
+    {
+      "name": "archive_case",
+      "description": "Packages all case artefacts into the permanent, immutable case archive with the correct access classification",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "include_sar_package": {
+          "type": "boolean",
+          "default": false,
+          "description": "If true, includes the SAR-related documents in a restricted-access partition of the archive"
+        }
+      },
+      "returns": "Archive reference, storage location, and confirmation that all expected documents were packaged",
+      "system": "document_management"
+    },
+    {
+      "name": "submit_for_closure_signoff",
+      "description": "Routes the completed case to the supervisor for final closure sign-off",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "final_narrative_summary": { "type": "string", "required": true },
+        "completeness_check_result": { "type": "object", "required": true },
+        "retention_expiry_date": { "type": "string", "format": "date", "required": true }
+      },
+      "returns": "Sign-off request submission confirmation and supervisor ticket ID",
+      "system": "workflow_approval"
+    },
+    {
+      "name": "close_case",
+      "description": "Formally sets the case status to closed in the case management system with the final disposition code",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "final_status": { "type": "string", "required": true },
+        "disposition_code": { "type": "string", "required": true },
+        "supervisor_signoff_id": { "type": "string", "required": true }
+      },
+      "returns": "Closure confirmation and final case record snapshot",
+      "system": "case_management"
+    },
+    {
+      "name": "update_reporting_metrics",
+      "description": "Pushes the case outcome data to the AML management information reporting system",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "disposition": { "type": "string", "required": true },
+        "sla_met": { "type": "boolean", "required": true },
+        "false_positive": { "type": "boolean", "required": true },
+        "sar_filed": { "type": "boolean", "required": true },
+        "risk_rating_upgraded": { "type": "boolean", "required": true },
+        "total_duration_hours": { "type": "number", "required": true }
+      },
+      "returns": "Metrics update confirmation",
+      "system": "mi_reporting"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/08_sar_filing/outputs.schema.json",
+  "title": "Stage08Outputs",
+  "type": "object",
+  "required": ["isar_reference", "mlro_decision", "sar_filed"],
+  "properties": {
+    "isar_reference": {
+      "type": "string",
+      "description": "Internal SAR reference number assigned on submission to MLRO"
+    },
+    "mlro_decision": {
+      "type": "string",
+      "enum": ["approved", "rejected", "returned_for_further_info"]
+    },
+    "mlro_decision_maker_id": { "type": "string" },
+    "mlro_decision_timestamp": { "type": "string", "format": "date-time" },
+    "mlro_rejection_reason": { "type": ["string", "null"] },
+    "sar_filed": { "type": "boolean" },
+    "sar_reference_number": {
+      "type": ["string", "null"],
+      "description": "Reference number assigned by the FIU upon successful filing"
+    },
+    "filing_jurisdiction": {
+      "type": ["string", "null"],
+      "enum": ["GB_NCA", "US_FINCEN", "EU_FIU", null]
+    },
+    "filing_date": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "daml_required": { "type": "boolean" },
+    "daml_reference_number": { "type": ["string", "null"] },
+    "daml_moratorium_deadline": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Deadline by which NCA must respond to DAML consent request"
+    },
+    "transaction_hold_reference": { "type": ["string", "null"] },
+    "transaction_hold_active": { "type": "boolean" }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/04_behavioural_analysis/inputs.schema.json",
+  "title": "Stage04Inputs",
+  "type": "object",
+  "required": ["case_id", "alert", "stage_01_triage", "stage_02_review", "stage_03_due_diligence"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "alert": { "$ref": "../../shared/schemas/alert.schema.json" },
+    "stage_01_triage": { "$ref": "../01_alert_triage/outputs.schema.json" },
+    "stage_02_review": { "$ref": "../02_initial_review/outputs.schema.json" },
+    "stage_03_due_diligence": { "$ref": "../03_due_diligence/outputs.schema.json" }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/02_initial_review/outputs.schema.json",
+  "title": "Stage02Outputs",
+  "type": "object",
+  "required": ["detection_scenario_summary", "transaction_review", "customer_profile_summary", "alert_history_summary", "initial_risk_observations"],
+  "properties": {
+    "detection_scenario_summary": {
+      "type": "string",
+      "description": "Plain-English explanation of what the rule detected and why it fired"
+    },
+    "transaction_review": {
+      "type": "object",
+      "required": ["accounts_reviewed", "transactions_30d", "transactions_90d", "transactions_180d", "annotated_transactions", "observed_patterns"],
+      "properties": {
+        "accounts_reviewed": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "transactions_30d": { "type": "integer" },
+        "transactions_90d": { "type": "integer" },
+        "transactions_180d": { "type": "integer" },
+        "total_credit_value_90d": { "type": "number" },
+        "total_debit_value_90d": { "type": "number" },
+        "annotated_transactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["transaction_id", "is_triggering_transaction", "risk_observations"],
+            "properties": {
+              "transaction_id": { "type": "string" },
+              "is_triggering_transaction": { "type": "boolean" },
+              "risk_observations": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        },
+        "observed_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["structuring", "rapid_fund_movement", "round_dollar", "dormant_account_uplift", "off_hours_activity", "single_counterparty_concentration", "multi_account_same_counterparty", "pass_through", "cash_intensive", "none_identified"]
+          }
+        }
+      }
+    },
+    "customer_profile_summary": {
+      "type": "object",
+      "required": ["kyc_adequate", "kyc_gaps", "sof_consistent_with_activity", "profile_observations"],
+      "properties": {
+        "kyc_adequate": { "type": "boolean" },
+        "kyc_gaps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sof_consistent_with_activity": {
+          "type": "boolean",
+          "description": "Whether the stated source of funds is consistent with observed transaction volumes"
+        },
+        "profile_observations": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "alert_history_summary": {
+      "type": "object",
+      "required": ["prior_alert_count_5y", "prior_sar_filed", "recurring_typology_detected"],
+      "properties": {
+        "prior_alert_count_5y": { "type": "integer" },
+        "prior_sar_filed": { "type": "boolean" },
+        "prior_sar_count": { "type": "integer" },
+        "recurring_typology_detected": { "type": "boolean" },
+        "recurring_typology_description": { "type": ["string", "null"] }
+      }
+    },
+    "initial_risk_observations": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["observation_id", "category", "description", "evidence_reference", "preliminary_severity"],
+        "properties": {
+          "observation_id": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": ["transaction_pattern", "kyc_gap", "counterparty_concern", "behavioural_anomaly", "historical_pattern", "other"]
+          },
+          "description": { "type": "string" },
+          "evidence_reference": { "type": "string" },
+          "preliminary_severity": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          }
+        }
+      }
+    },
+    "confidence_level": { "type": "string", "enum": ["high", "medium", "low"] },
+    "confidence_rationale": { "type": "string" }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "tools": [
+    {
+      "name": "check_sla_status",
+      "description": "Returns the current SLA status for the case, including time remaining and breach risk",
+      "parameters": {
+        "case_id": { "type": "string", "required": true }
+      },
+      "returns": "SLA deadline, current time, status (on_track / at_risk / breached) and hours remaining",
+      "system": "case_management"
+    },
+    {
+      "name": "send_sla_breach_warning",
+      "description": "Sends an urgent SLA breach notification to the team lead and financial crime manager",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "hours_remaining": { "type": "number", "required": true }
+      },
+      "returns": "Notification confirmation",
+      "system": "notification_service"
+    },
+    {
+      "name": "submit_for_human_decision",
+      "description": "Routes the structured decision package to the appropriate human decision-maker queue",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "decision_package": { "type": "object", "required": true },
+        "required_decision_maker_level": { "type": "string", "required": true },
+        "preliminary_recommendation": { "type": "string", "required": true },
+        "sla_deadline": { "type": "string", "format": "date-time", "required": true }
+      },
+      "returns": "Submission confirmation and queue position",
+      "system": "workflow_approval"
+    },
+    {
+      "name": "record_disposition_decision",
+      "description": "Records the formal disposition decision in the case management system",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "decision": { "type": "string", "required": true },
+        "decision_maker_id": { "type": "string", "required": true },
+        "decision_rationale": { "type": "string", "required": true }
+      },
+      "returns": "Decision confirmation and updated case status",
+      "system": "case_management"
+    },
+    {
+      "name": "reassign_case_to_l2",
+      "description": "Reassigns the case to the Level 2 senior analyst queue with a handover note",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "handover_note": { "type": "string", "required": true }
+      },
+      "returns": "Reassignment confirmation and new assigned analyst ID",
+      "system": "case_management"
+    },
+    {
+      "name": "update_case_status",
+      "description": "Updates the case status in the case management system",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "new_status": { "type": "string", "required": true }
+      },
+      "returns": "Status update confirmation",
+      "system": "case_management"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/01_alert_triage/outputs.schema.json",
+  "title": "Stage01Outputs",
+  "description": "Output from the Alert Triage agent",
+  "type": "object",
+  "required": ["case_id", "priority", "priority_rationale", "sla_deadline", "assigned_queue", "duplicate_check_result"],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "Newly created unique case identifier"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low"]
+    },
+    "priority_rationale": {
+      "type": "string",
+      "description": "One-sentence explanation of why this priority was assigned"
+    },
+    "sla_deadline": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC datetime by which the case must be resolved"
+    },
+    "assigned_queue": {
+      "type": "string",
+      "enum": ["sanctions_specialist", "l2_senior_analyst", "l1_standard"],
+      "description": "The analyst queue this case has been routed to"
+    },
+    "duplicate_check_result": {
+      "type": "object",
+      "required": ["is_duplicate"],
+      "properties": {
+        "is_duplicate": { "type": "boolean" },
+        "existing_case_id": { "type": ["string", "null"] },
+        "action_taken": {
+          "type": "string",
+          "enum": ["new_case_created", "merged_into_existing_case"]
+        }
+      }
+    },
+    "mlro_notified": {
+      "type": "boolean",
+      "description": "Whether the MLRO was notified at triage (required for risk_score >= 90 sanctions alerts)"
+    },
+    "confidence_level": {
+      "type": "string",
+      "enum": ["high", "medium", "low"],
+      "description": "Agent's confidence in the triage output"
+    },
+    "confidence_rationale": {
+      "type": "string"
+    }
+  }
+}

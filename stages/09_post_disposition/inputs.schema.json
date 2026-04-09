@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/09_post_disposition/inputs.schema.json",
+  "title": "Stage09Inputs",
+  "type": "object",
+  "required": ["case_id", "alert", "stage_07_disposition"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "alert": { "$ref": "../../shared/schemas/alert.schema.json" },
+    "stage_07_disposition": { "$ref": "../07_disposition_decision/outputs.schema.json" },
+    "stage_08_sar": { "$ref": "../08_sar_filing/outputs.schema.json" }
+  }
+}

@@ -1,0 +1,189 @@
+name: transaction_monitoring_investigation_pipeline
+version: "1.0"
+description: >
+  End-to-end agentic pipeline for investigating a transaction monitoring alert
+  at a tier 1 retail bank. Stages execute sequentially. The shared case object
+  is passed forward at each stage transition. Branching occurs at Stage 7
+  (disposition decision) and Stage 8 (SAR routing).
+
+# Global settings applied to every stage agent
+defaults:
+  model: gpt-4o              # Override per stage if needed
+  temperature: 0.0           # Deterministic outputs required for compliance
+  max_retries: 2
+  timeout_seconds: 120
+  human_in_loop: false       # Set true for stages requiring supervisor approval
+  system_prompt: shared/prompts/system.md
+
+# The single shared data object that flows through the entire pipeline.
+# Each stage reads from and appends to this object.
+context_schema: shared/schemas/case.schema.json
+
+stages:
+  - id: stage_01
+    name: Alert Triage and Queue Assignment
+    path: stages/01_alert_triage
+    agent: stages/01_alert_triage/agent.md
+    inputs_schema: stages/01_alert_triage/inputs.schema.json
+    outputs_schema: stages/01_alert_triage/outputs.schema.json
+    tools: stages/01_alert_triage/tools.json
+    on_completion: stage_02
+    on_failure: escalate_to_human
+    sla_hours: 4
+    notes: >
+      Entry point. Receives raw alert payload from TM system. Sets priority,
+      assigns SLA deadline, and routes to analyst queue.
+
+  - id: stage_02
+    name: Initial Alert Review
+    path: stages/02_initial_review
+    agent: stages/02_initial_review/agent.md
+    inputs_schema: stages/02_initial_review/inputs.schema.json
+    outputs_schema: stages/02_initial_review/outputs.schema.json
+    tools: stages/02_initial_review/tools.json
+    on_completion: stage_03
+    on_failure: escalate_to_human
+    sla_hours: 48
+    notes: >
+      Reviews detection scenario, full transaction history, customer profile,
+      and historical alert and SAR records.
+
+  - id: stage_03
+    name: Customer and Counterparty Due Diligence
+    path: stages/03_due_diligence
+    agent: stages/03_due_diligence/agent.md
+    inputs_schema: stages/03_due_diligence/inputs.schema.json
+    outputs_schema: stages/03_due_diligence/outputs.schema.json
+    tools: stages/03_due_diligence/tools.json
+    on_completion: stage_04
+    on_failure: escalate_to_human
+    sla_hours: 24
+    notes: >
+      KYC adequacy review, counterparty sanctions screening, PEP checks,
+      adverse media, and beneficial ownership verification.
+
+  - id: stage_04
+    name: Contextual and Behavioural Analysis
+    path: stages/04_behavioural_analysis
+    agent: stages/04_behavioural_analysis/agent.md
+    inputs_schema: stages/04_behavioural_analysis/inputs.schema.json
+    outputs_schema: stages/04_behavioural_analysis/outputs.schema.json
+    tools: stages/04_behavioural_analysis/tools.json
+    on_completion: stage_05
+    on_failure: escalate_to_human
+    sla_hours: 24
+    notes: >
+      Peer group comparison, expected vs actual behaviour modelling,
+      and network graph analysis to detect mule networks and hub-and-spoke patterns.
+
+  - id: stage_05
+    name: Obtaining Additional Information
+    path: stages/05_information_gathering
+    agent: stages/05_information_gathering/agent.md
+    inputs_schema: stages/05_information_gathering/inputs.schema.json
+    outputs_schema: stages/05_information_gathering/outputs.schema.json
+    tools: stages/05_information_gathering/tools.json
+    on_completion: stage_06
+    on_failure: escalate_to_human
+    sla_hours: 72
+    human_in_loop: true
+    notes: >
+      Internal enquiry and, where safe and appropriate, customer contact.
+      Human-in-loop required before any outbound customer communication.
+      Tipping-off controls enforced.
+
+  - id: stage_06
+    name: Red Flag Assessment and Typology Matching
+    path: stages/06_red_flag_assessment
+    agent: stages/06_red_flag_assessment/agent.md
+    inputs_schema: stages/06_red_flag_assessment/inputs.schema.json
+    outputs_schema: stages/06_red_flag_assessment/outputs.schema.json
+    tools: stages/06_red_flag_assessment/tools.json
+    on_completion: stage_07
+    on_failure: escalate_to_human
+    sla_hours: 8
+    notes: >
+      Synthesises all prior findings into a structured red flag register.
+      Maps findings to FATF / Wolfsberg typologies.
+
+  - id: stage_07
+    name: Alert Disposition Decision
+    path: stages/07_disposition_decision
+    agent: stages/07_disposition_decision/agent.md
+    inputs_schema: stages/07_disposition_decision/inputs.schema.json
+    outputs_schema: stages/07_disposition_decision/outputs.schema.json
+    tools: stages/07_disposition_decision/tools.json
+    human_in_loop: true
+    sla_hours: 8
+    notes: >
+      Decision point with three possible outcomes.
+    branches:
+      - condition: "output.decision == 'close'"
+        on_next: stage_09
+      - condition: "output.decision == 'escalate'"
+        on_next: escalate_to_senior_analyst
+      - condition: "output.decision == 'sar_referral'"
+        on_next: stage_08
+
+  - id: stage_08
+    name: SAR Filing
+    path: stages/08_sar_filing
+    agent: stages/08_sar_filing/agent.md
+    inputs_schema: stages/08_sar_filing/inputs.schema.json
+    outputs_schema: stages/08_sar_filing/outputs.schema.json
+    tools: stages/08_sar_filing/tools.json
+    on_completion: stage_09
+    on_failure: escalate_to_mlro
+    human_in_loop: true
+    sla_hours: 24
+    notes: >
+      MLRO review, ISAR submission, external SAR / DAML filing.
+      MLRO approval is mandatory before any external filing.
+
+  - id: stage_09
+    name: Post-Disposition Actions
+    path: stages/09_post_disposition
+    agent: stages/09_post_disposition/agent.md
+    inputs_schema: stages/09_post_disposition/inputs.schema.json
+    outputs_schema: stages/09_post_disposition/outputs.schema.json
+    tools: stages/09_post_disposition/tools.json
+    on_completion: stage_10
+    on_failure: escalate_to_human
+    sla_hours: 24
+    notes: >
+      Customer risk rating update, account action, TM rule tuning feedback,
+      and law enforcement liaison coordination.
+
+  - id: stage_10
+    name: Record Keeping and Case Closure
+    path: stages/10_record_keeping
+    agent: stages/10_record_keeping/agent.md
+    inputs_schema: stages/10_record_keeping/inputs.schema.json
+    outputs_schema: stages/10_record_keeping/outputs.schema.json
+    tools: stages/10_record_keeping/tools.json
+    on_completion: pipeline_complete
+    on_failure: escalate_to_human
+    sla_hours: 8
+    notes: >
+      Final stage. Packages all case artefacts, sets retention period,
+      performs supervisor sign-off, and formally closes the case.
+
+# Named escalation targets
+escalation_targets:
+  escalate_to_human:
+    description: Route to the on-duty Level 1 analyst queue for manual intervention
+    notify: [analyst_queue, team_lead]
+
+  escalate_to_senior_analyst:
+    description: Route to Level 2 / Senior Financial Crime Investigator queue
+    notify: [l2_analyst_queue, financial_crime_manager]
+
+  escalate_to_mlro:
+    description: Route directly to the MLRO or Deputy MLRO
+    notify: [mlro, deputy_mlro]
+
+  pipeline_complete:
+    description: Case is fully closed and archived
+    actions:
+      - archive_case
+      - notify_reporting_dashboard

@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/02_initial_review/inputs.schema.json",
+  "title": "Stage02Inputs",
+  "type": "object",
+  "required": ["case_id", "alert", "stage_01_triage"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "alert": { "$ref": "../../shared/schemas/alert.schema.json" },
+    "stage_01_triage": { "$ref": "../01_alert_triage/outputs.schema.json" }
+  }
+}

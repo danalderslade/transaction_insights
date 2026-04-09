@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/01_alert_triage/inputs.schema.json",
+  "title": "Stage01Inputs",
+  "description": "Input to the Alert Triage agent — the raw alert payload from the TM system",
+  "type": "object",
+  "required": ["alert"],
+  "properties": {
+    "alert": {
+      "$ref": "../../shared/schemas/alert.schema.json"
+    }
+  }
+}

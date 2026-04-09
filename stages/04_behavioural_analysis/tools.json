@@ -1,0 +1,97 @@
+{
+  "tools": [
+    {
+      "name": "get_peer_group_benchmarks",
+      "description": "Returns statistical benchmarks (median, 75th, 90th, 95th percentile) for a peer group defined by customer attributes",
+      "parameters": {
+        "customer_type": { "type": "string", "required": true },
+        "occupation_code": { "type": "string", "required": false },
+        "annual_income_band": { "type": "string", "required": false },
+        "country_of_residence": { "type": "string", "required": false },
+        "primary_product": { "type": "string", "required": false }
+      },
+      "returns": "Peer group benchmarks by metric",
+      "system": "analytics_engine"
+    },
+    {
+      "name": "get_customer_behavioural_metrics",
+      "description": "Computes transaction behavioural metrics for a customer over a specified window",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "lookback_days": { "type": "integer", "default": 90 }
+      },
+      "returns": "Metrics: monthly credit/debit volume, transaction frequency, unique counterparties, cash ratio, cross-border ratio",
+      "system": "analytics_engine"
+    },
+    {
+      "name": "calculate_pass_through_ratio",
+      "description": "Computes the pass-through ratio and identifies rapid credit-debit sequences and mirror transactions",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "lookback_days": { "type": "integer", "default": 90 },
+        "rapid_window_hours": { "type": "integer", "default": 48 }
+      },
+      "returns": "Pass-through ratio, chain length, mirror transaction count",
+      "system": "analytics_engine"
+    },
+    {
+      "name": "get_account_network",
+      "description": "Returns all accounts at the bank linked to the customer via shared identifiers: address, phone, email, IP, device fingerprint",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "identifier_types": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["address", "phone", "email", "ip_address", "device_fingerprint"] },
+          "default": ["address", "phone", "email", "ip_address", "device_fingerprint"]
+        }
+      },
+      "returns": "Array of connected account nodes with connection type and overlap detail",
+      "system": "graph_database"
+    },
+    {
+      "name": "get_counterparty_network",
+      "description": "Checks whether material counterparties also appear in transactions with other bank customers, indicating potential network activity",
+      "parameters": {
+        "counterparty_names": { "type": "array", "items": { "type": "string" }, "required": true },
+        "counterparty_accounts": { "type": "array", "items": { "type": "string" }, "required": false }
+      },
+      "returns": "Array of other bank customers transacting with the same counterparties",
+      "system": "graph_database"
+    },
+    {
+      "name": "get_temporal_patterns",
+      "description": "Analyses transaction timestamps to detect off-hours activity, weekend concentration, and threshold-proximity clustering",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "lookback_days": { "type": "integer", "default": 90 },
+        "timezone": { "type": "string", "default": "Europe/London" }
+      },
+      "returns": "Temporal pattern flags and distribution data",
+      "system": "analytics_engine"
+    },
+    {
+      "name": "compute_behavioural_risk_score",
+      "description": "Computes a composite behavioural risk score (0-100) from peer deviation, pass-through ratio, network size, and divergence count",
+      "parameters": {
+        "peer_deviation_metrics": { "type": "object", "required": true },
+        "pass_through_ratio": { "type": "number", "required": true },
+        "network_node_count": { "type": "integer", "required": true },
+        "divergence_count": { "type": "integer", "required": true }
+      },
+      "returns": "Composite risk score 0-100",
+      "system": "analytics_engine"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

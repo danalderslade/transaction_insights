@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/09_post_disposition/outputs.schema.json",
+  "title": "Stage09Outputs",
+  "type": "object",
+  "required": ["risk_rating_action", "account_action", "rule_feedback_submitted", "law_enforcement_check"],
+  "properties": {
+    "risk_rating_action": {
+      "type": "object",
+      "required": ["previous_rating", "new_rating", "rating_changed", "rationale"],
+      "properties": {
+        "previous_rating": { "type": "string" },
+        "new_rating": { "type": "string" },
+        "rating_changed": { "type": "boolean" },
+        "rationale": { "type": "string" },
+        "edd_triggered": { "type": "boolean" },
+        "edd_review_task_id": { "type": ["string", "null"] },
+        "edd_due_date": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "account_action": {
+      "type": "object",
+      "required": ["action_type", "action_status"],
+      "properties": {
+        "action_type": {
+          "type": "string",
+          "enum": ["no_action", "monitoring_uplift", "transaction_restriction", "managed_exit", "account_freeze"]
+        },
+        "action_status": {
+          "type": "string",
+          "enum": ["not_required", "pending_approval", "approved_and_applied", "rejected"]
+        },
+        "action_detail": { "type": ["string", "null"] },
+        "approval_reference": { "type": ["string", "null"] }
+      }
+    },
+    "rule_feedback_submitted": {
+      "type": "boolean"
+    },
+    "rule_feedback_detail": {
+      "type": "object",
+      "properties": {
+        "rule_id": { "type": "string" },
+        "false_positive": { "type": "boolean" },
+        "false_positive_reason": { "type": ["string", "null"] },
+        "tuning_recommendation": { "type": ["string", "null"] }
+      }
+    },
+    "law_enforcement_check": {
+      "type": "object",
+      "required": ["law_enforcement_contact"],
+      "properties": {
+        "law_enforcement_contact": { "type": "boolean" },
+        "contact_type": { "type": ["string", "null"] },
+        "legal_hold_applied": { "type": "boolean" },
+        "legal_hold_reference": { "type": ["string", "null"] }
+      }
+    },
+    "confidence_level": { "type": "string", "enum": ["high", "medium", "low"] },
+    "confidence_rationale": { "type": "string" }
+  }
+}

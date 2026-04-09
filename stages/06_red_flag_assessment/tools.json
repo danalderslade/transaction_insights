@@ -1,0 +1,75 @@
+{
+  "tools": [
+    {
+      "name": "get_typology_library",
+      "description": "Retrieves the bank's internal financial crime typology definitions and associated red flag indicators",
+      "parameters": {
+        "typology_filter": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        }
+      },
+      "returns": "Array of typology definitions with indicators, examples, and FATF/Wolfsberg references",
+      "system": "typology_library"
+    },
+    {
+      "name": "get_fatf_red_flag_indicators",
+      "description": "Retrieves FATF-published red flag indicators for a given ML/TF typology category",
+      "parameters": {
+        "category": {
+          "type": "string",
+          "enum": ["general_ml", "placement", "layering", "integration", "terrorist_financing", "pep", "real_estate", "trade_based_ml", "virtual_assets", "sanctions_evasion"]
+        }
+      },
+      "returns": "Array of FATF indicators with reference codes and descriptions",
+      "system": "typology_library"
+    },
+    {
+      "name": "score_red_flag_severity",
+      "description": "Suggests a severity rating for a described red flag based on the bank's internal red flag taxonomy",
+      "parameters": {
+        "red_flag_description": { "type": "string", "required": true },
+        "typology_context": { "type": "string", "required": false }
+      },
+      "returns": "Suggested severity (high/medium/low) and comparable examples from the bank's typology library",
+      "system": "typology_library"
+    },
+    {
+      "name": "compute_overall_risk_rating",
+      "description": "Computes the overall investigation risk rating from structured inputs",
+      "parameters": {
+        "unmitigated_high_severity_count": { "type": "integer", "required": true },
+        "typology_match_confidence": { "type": "string", "required": true },
+        "behavioural_risk_score": { "type": "number", "required": true },
+        "kyc_adequacy_verdict": { "type": "string", "required": true },
+        "explanation_plausibility": { "type": ["string", "null"], "required": false }
+      },
+      "returns": "Overall risk rating (high/medium/low) and component breakdown",
+      "system": "analytics_engine"
+    },
+    {
+      "name": "send_tf_escalation",
+      "description": "Immediately notifies the MLRO and Legal when terrorist financing typology is matched at any confidence level",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "typology_detail": { "type": "string", "required": true }
+      },
+      "returns": "Escalation confirmation",
+      "system": "case_management",
+      "sensitivity": "RESTRICTED — use only when TF typology is identified"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}

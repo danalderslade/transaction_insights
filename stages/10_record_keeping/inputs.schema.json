@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/10_record_keeping/inputs.schema.json",
+  "title": "Stage10Inputs",
+  "description": "Full case object as input to the final record keeping and closure stage",
+  "type": "object",
+  "required": ["case_id", "alert", "stage_01_triage", "stage_02_review", "stage_03_due_diligence", "stage_04_behavioural", "stage_05_info_gathering", "stage_06_red_flags", "stage_07_disposition", "stage_09_post_disposition"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "alert": { "$ref": "../../shared/schemas/alert.schema.json" },
+    "stage_01_triage": { "$ref": "../01_alert_triage/outputs.schema.json" },
+    "stage_02_review": { "$ref": "../02_initial_review/outputs.schema.json" },
+    "stage_03_due_diligence": { "$ref": "../03_due_diligence/outputs.schema.json" },
+    "stage_04_behavioural": { "$ref": "../04_behavioural_analysis/outputs.schema.json" },
+    "stage_05_info_gathering": { "$ref": "../05_information_gathering/outputs.schema.json" },
+    "stage_06_red_flags": { "$ref": "../06_red_flag_assessment/outputs.schema.json" },
+    "stage_07_disposition": { "$ref": "../07_disposition_decision/outputs.schema.json" },
+    "stage_08_sar": {
+      "description": "Present only if the SAR path was taken at Stage 07",
+      "$ref": "../08_sar_filing/outputs.schema.json"
+    },
+    "stage_09_post_disposition": { "$ref": "../09_post_disposition/outputs.schema.json" }
+  }
+}

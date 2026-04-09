@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "shared/schemas/transaction.schema.json",
+  "title": "Transaction",
+  "description": "A single financial transaction associated with a customer account",
+  "type": "object",
+  "required": ["transaction_id", "account_id", "transaction_date", "amount", "currency", "direction", "transaction_type"],
+  "properties": {
+    "transaction_id": {
+      "type": "string",
+      "description": "Unique transaction reference"
+    },
+    "account_id": {
+      "type": "string",
+      "description": "Bank account identifier"
+    },
+    "transaction_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp of the transaction"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Transaction amount in the specified currency"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 currency code"
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["credit", "debit"],
+      "description": "Whether funds were received (credit) or sent (debit)"
+    },
+    "transaction_type": {
+      "type": "string",
+      "enum": ["wire_transfer", "cash_deposit", "cash_withdrawal", "card_payment", "internal_transfer", "direct_debit", "standing_order", "faster_payment", "chaps", "fx_conversion", "cheque", "other"],
+      "description": "Type of transaction"
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["branch", "online_banking", "mobile_app", "atm", "telephone", "third_party", "unknown"],
+      "description": "Channel through which the transaction was initiated"
+    },
+    "counterparty_name": {
+      "type": ["string", "null"],
+      "description": "Name of the sending or receiving party"
+    },
+    "counterparty_account": {
+      "type": ["string", "null"],
+      "description": "Account number or IBAN of the counterparty"
+    },
+    "counterparty_bank": {
+      "type": ["string", "null"],
+      "description": "Name or BIC of the counterparty's bank"
+    },
+    "counterparty_country": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 alpha-2 country code of the counterparty"
+    },
+    "transaction_reference": {
+      "type": ["string", "null"],
+      "description": "Free-text payment reference or narrative provided by the sender"
+    },
+    "is_international": {
+      "type": "boolean",
+      "description": "Whether the transaction crosses a national border"
+    },
+    "high_risk_geography_flag": {
+      "type": "boolean",
+      "description": "Whether the counterparty country is on the bank's high-risk geography list"
+    },
+    "structuring_flag": {
+      "type": "boolean",
+      "description": "Whether this transaction was flagged as potentially structured below a reporting threshold"
+    }
+  }
+}

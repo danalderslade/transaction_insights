@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/07_disposition_decision/outputs.schema.json",
+  "title": "Stage07Outputs",
+  "type": "object",
+  "required": ["decision", "decision_rationale", "decision_maker_id", "decision_timestamp", "decision_package_summary"],
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": ["close_no_action", "close_enhanced_monitoring", "escalate_to_senior", "sar_referral"]
+    },
+    "decision_rationale": {
+      "type": "string",
+      "description": "Full documented rationale meeting the required regulatory standard"
+    },
+    "decision_maker_id": {
+      "type": "string",
+      "description": "Analyst or supervisor ID who made the decision"
+    },
+    "decision_maker_level": {
+      "type": "string",
+      "enum": ["l1_analyst", "l2_senior_analyst", "financial_crime_manager", "mlro"]
+    },
+    "decision_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "second_level_signoff_required": {
+      "type": "boolean"
+    },
+    "second_level_signoff_id": {
+      "type": ["string", "null"]
+    },
+    "risk_rating_upgrade_recommended": {
+      "type": "boolean"
+    },
+    "sla_met": {
+      "type": "boolean"
+    },
+    "decision_package_summary": {
+      "type": "string",
+      "description": "Structured plain-English summary of the investigation for human decision-maker consumption"
+    },
+    "confidence_level": { "type": "string", "enum": ["high", "medium", "low"] },
+    "confidence_rationale": { "type": "string" }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/06_red_flag_assessment/outputs.schema.json",
+  "title": "Stage06Outputs",
+  "type": "object",
+  "required": ["red_flag_register", "typology_matches", "overall_risk_rating", "investigation_risk_narrative", "preliminary_recommendation"],
+  "properties": {
+    "red_flag_register": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["red_flag_id", "source_stage", "description", "evidence_reference", "severity", "mitigant", "net_severity_after_mitigant"],
+        "properties": {
+          "red_flag_id": { "type": "string" },
+          "source_stage": { "type": "string" },
+          "description": { "type": "string" },
+          "evidence_reference": { "type": "string" },
+          "fatf_red_flag_reference": { "type": ["string", "null"] },
+          "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+          "mitigant": { "type": "string" },
+          "net_severity_after_mitigant": { "type": "string", "enum": ["high", "medium", "low"] }
+        }
+      }
+    },
+    "typology_matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["typology_name", "confidence_level", "supporting_red_flags"],
+        "properties": {
+          "typology_name": {
+            "type": "string",
+            "enum": ["ml_placement", "ml_layering", "ml_integration", "mule_account", "trade_based_ml", "terrorist_financing", "fraud_proceeds", "sanctions_evasion", "tax_evasion", "no_typology_match"]
+          },
+          "confidence_level": { "type": "string", "enum": ["high", "medium", "low"] },
+          "supporting_red_flags": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Array of red_flag_ids that most strongly support this typology"
+          }
+        }
+      }
+    },
+    "high_severity_red_flag_count": { "type": "integer" },
+    "unmitigated_high_severity_count": { "type": "integer" },
+    "overall_risk_rating": {
+      "type": "string",
+      "enum": ["high", "medium", "low"]
+    },
+    "investigation_risk_narrative": {
+      "type": "string",
+      "description": "3-5 sentence plain-English risk summary suitable for regulatory review"
+    },
+    "preliminary_recommendation": {
+      "type": "string",
+      "enum": ["close_no_action", "close_enhanced_monitoring", "escalate_to_senior", "sar_referral"]
+    },
+    "preliminary_recommendation_rationale": {
+      "type": "string"
+    },
+    "confidence_level": { "type": "string", "enum": ["high", "medium", "low"] },
+    "confidence_rationale": { "type": "string" }
+  }
+}

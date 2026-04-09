@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "shared/schemas/alert.schema.json",
+  "title": "TransactionMonitoringAlert",
+  "description": "Raw alert payload emitted by the transaction monitoring detection system",
+  "type": "object",
+  "required": ["alert_id", "alert_timestamp", "rule_id", "rule_name", "customer_id", "trigger_transactions", "risk_score"],
+  "properties": {
+    "alert_id": {
+      "type": "string",
+      "description": "Unique identifier for this alert instance"
+    },
+    "alert_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp when the alert was generated"
+    },
+    "rule_id": {
+      "type": "string",
+      "description": "Identifier of the detection rule or model scenario that fired"
+    },
+    "rule_name": {
+      "type": "string",
+      "description": "Human-readable name of the detection scenario (e.g., STRUCTURING_BELOW_THRESHOLD, RAPID_MOVEMENT_OF_FUNDS)"
+    },
+    "rule_category": {
+      "type": "string",
+      "enum": ["structuring", "rapid_fund_movement", "dormant_account", "high_risk_geography", "round_dollar", "unusual_cash", "pep_linkage", "sanctions_proximity", "adverse_media", "terrorist_financing", "trade_based_ml", "other"],
+      "description": "Typology category the rule targets"
+    },
+    "risk_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Numeric risk score assigned by the TM system at alert generation"
+    },
+    "customer_id": {
+      "type": "string",
+      "description": "Bank's internal customer reference number"
+    },
+    "account_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "One or more account identifiers involved in the triggering activity"
+    },
+    "trigger_transactions": {
+      "type": "array",
+      "description": "The specific transaction(s) that caused the rule to fire",
+      "items": { "$ref": "transaction.schema.json" }
+    },
+    "lookback_period_days": {
+      "type": "integer",
+      "description": "Number of days of historical activity analysed by the rule"
+    },
+    "prior_alert_count": {
+      "type": "integer",
+      "description": "Number of prior alerts on this customer in the last 12 months"
+    },
+    "is_duplicate": {
+      "type": "boolean",
+      "description": "Whether this alert duplicates an already-open case"
+    },
+    "duplicate_case_id": {
+      "type": ["string", "null"],
+      "description": "Case ID of the duplicate, if applicable"
+    },
+    "tm_system_source": {
+      "type": "string",
+      "description": "Name of the TM platform that generated the alert (e.g., Actimize, Mantas, Oracle FCCM)"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stages/05_information_gathering/outputs.schema.json",
+  "title": "Stage05Outputs",
+  "type": "object",
+  "required": ["internal_enquiry_results", "customer_contact_assessment", "additional_context_summary"],
+  "properties": {
+    "internal_enquiry_results": {
+      "type": "object",
+      "properties": {
+        "rm_response": {
+          "type": ["string", "null"],
+          "description": "Verbatim response from the relationship manager, or null if no RM assigned"
+        },
+        "rm_context_provided": { "type": "boolean" },
+        "cross_product_explanation_found": { "type": "boolean" },
+        "cross_product_detail": { "type": ["string", "null"] },
+        "prior_correspondence_relevant": { "type": "boolean" },
+        "prior_correspondence_detail": { "type": ["string", "null"] }
+      }
+    },
+    "customer_contact_assessment": {
+      "type": "object",
+      "required": ["law_enforcement_hold_present", "contact_approved", "contact_conducted"],
+      "properties": {
+        "law_enforcement_hold_present": { "type": "boolean" },
+        "contact_approved": { "type": "boolean" },
+        "contact_rejection_reason": { "type": ["string", "null"] },
+        "contact_conducted": { "type": "boolean" },
+        "contact_channel": {
+          "type": ["string", "null"],
+          "enum": ["letter", "secure_message", "phone", "branch", null]
+        },
+        "contact_timestamp": { "type": ["string", "null"], "format": "date-time" },
+        "contact_text_summary": {
+          "type": ["string", "null"],
+          "description": "Summary of the communication sent (full text attached to case file separately)"
+        },
+        "customer_response_deadline": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "customer_response": {
+      "type": ["object", "null"],
+      "description": "Null if no contact was made or response pending",
+      "properties": {
+        "response_received": { "type": "boolean" },
+        "customer_non_response": { "type": "boolean" },
+        "response_verbatim": { "type": ["string", "null"] },
+        "explanation_plausibility": {
+          "type": ["string", "null"],
+          "enum": ["plausible_and_supported", "plausible_unsupported", "implausible", "partial", null]
+        },
+        "supporting_documents_provided": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "document_type": { "type": "string" },
+              "document_reference": { "type": "string" },
+              "assessment": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "additional_context_summary": {
+      "type": "string",
+      "description": "Plain-English summary of all additional context gathered at this stage and its impact on the investigation"
+    },
+    "human_approval_record": {
+      "type": "object",
+      "required": ["approver_id", "approval_decision", "approval_timestamp"],
+      "properties": {
+        "approver_id": { "type": "string" },
+        "approval_decision": { "type": "string", "enum": ["approved", "rejected"] },
+        "approval_timestamp": { "type": "string", "format": "date-time" },
+        "approval_notes": { "type": ["string", "null"] }
+      }
+    },
+    "confidence_level": { "type": "string", "enum": ["high", "medium", "low"] },
+    "confidence_rationale": { "type": "string" }
+  }
+}

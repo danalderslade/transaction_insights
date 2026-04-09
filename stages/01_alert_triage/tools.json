@@ -1,0 +1,100 @@
+{
+  "tools": [
+    {
+      "name": "get_open_cases_by_customer_id",
+      "description": "Queries the case management system to retrieve any open investigation cases for a given customer",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "status_filter": { "type": "array", "items": { "type": "string" }, "default": ["open", "in_progress", "pending_human_review"] }
+      },
+      "returns": "Array of open case summaries",
+      "system": "case_management"
+    },
+    {
+      "name": "get_open_cases_by_alert_rule",
+      "description": "Checks whether the same rule has already fired on this customer and is under active review",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true },
+        "rule_id": { "type": "string", "required": true }
+      },
+      "returns": "Matching open case or null",
+      "system": "case_management"
+    },
+    {
+      "name": "append_transactions_to_case",
+      "description": "Adds new triggering transactions to an existing open case when a duplicate alert is detected",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "transactions": { "type": "array", "required": true }
+      },
+      "returns": "Updated case confirmation",
+      "system": "case_management"
+    },
+    {
+      "name": "create_case",
+      "description": "Creates a new investigation case record in the case management system",
+      "parameters": {
+        "alert_id": { "type": "string", "required": true },
+        "customer_id": { "type": "string", "required": true },
+        "priority": { "type": "string", "required": true },
+        "pipeline_version": { "type": "string", "required": true }
+      },
+      "returns": "New case_id and created_at timestamp",
+      "system": "case_management"
+    },
+    {
+      "name": "get_customer_risk_summary",
+      "description": "Retrieves the customer's current risk rating, PEP status, sanctions status, and prior alert/SAR counts from the KYC and risk systems",
+      "parameters": {
+        "customer_id": { "type": "string", "required": true }
+      },
+      "returns": "Risk summary object",
+      "system": "kyc_system"
+    },
+    {
+      "name": "calculate_sla_deadline",
+      "description": "Calculates the SLA deadline in UTC based on the priority and the bank's business calendar (excluding weekends and public holidays in the relevant jurisdiction)",
+      "parameters": {
+        "priority": { "type": "string", "required": true },
+        "from_timestamp": { "type": "string", "format": "date-time", "required": true },
+        "jurisdiction": { "type": "string", "default": "GB" }
+      },
+      "returns": "SLA deadline as ISO 8601 datetime string",
+      "system": "internal_utilities"
+    },
+    {
+      "name": "assign_to_queue",
+      "description": "Routes the case to the specified analyst queue and records the assignment in the case management system",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "queue": { "type": "string", "required": true }
+      },
+      "returns": "Assignment confirmation and assigned analyst ID (if auto-assigned)",
+      "system": "case_management"
+    },
+    {
+      "name": "send_mlro_notification",
+      "description": "Sends an immediate notification to the MLRO for critical-priority sanctions alerts",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "alert_id": { "type": "string", "required": true },
+        "reason": { "type": "string", "required": true }
+      },
+      "returns": "Notification confirmation and timestamp",
+      "system": "notification_service",
+      "sensitivity": "RESTRICTED — use only when sanctions escalation criteria are met"
+    },
+    {
+      "name": "write_audit_entry",
+      "description": "Appends a timestamped, structured entry to the case audit trail",
+      "parameters": {
+        "case_id": { "type": "string", "required": true },
+        "actor": { "type": "string", "required": true },
+        "action": { "type": "string", "required": true },
+        "detail": { "type": "string", "required": true }
+      },
+      "returns": "Audit entry confirmation",
+      "system": "case_management"
+    }
+  ]
+}
